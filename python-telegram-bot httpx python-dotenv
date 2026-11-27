@@ -1,0 +1,87 @@
+
+import os
+import logging
+from telegram import Update
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ContextTypes,
+)
+
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+)
+
+TOKEN = os.getenv("BOT_TOKEN")
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "Привет! Я Goofish Parser.\n\n"
+        "Доступные команды:\n"
+        "/search — поиск товаров\n"
+        "/monitor_on — включить мониторинг\n"
+        "/monitor_off — выключить мониторинг\n"
+        "/status — статус бота\n"
+        "/help — помощь"
+    )
+
+
+async def search(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text(
+            "Напиши запрос после команды.\n"
+            "Например: /search Nike"
+        )
+        return
+
+    query = " ".join(context.args)
+    await update.message.reply_text(
+        f"Запрос принят: {query}\n"
+        "Подключение поиска Goofish добавим следующим шагом."
+    )
+
+
+async def monitor_on(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.application.bot_data["monitoring"] = True
+    await update.message.reply_text("Мониторинг включён.")
+
+
+async def monitor_off(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.application.bot_data["monitoring"] = False
+    await update.message.reply_text("Мониторинг выключен.")
+
+
+async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    monitoring = context.application.bot_data.get("monitoring", False)
+    state = "включён" if monitoring else "выключен"
+
+    await update.message.reply_text(
+        f"Бот работает.\nМониторинг: {state}"
+    )
+
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await start(update, context)
+
+
+def main():
+    if not TOKEN:
+        raise RuntimeError("Не задан BOT_TOKEN в переменных окружения")
+
+    app = Application.builder().token(TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("search", search))
+    app.add_handler(CommandHandler("monitor_on", monitor_on))
+    app.add_handler(CommandHandler("monitor_off", monitor_off))
+    app.add_handler(CommandHandler("status", status))
+    app.add_handler(CommandHandler("help", help_command))
+
+    print("Goofish Parser запущен!")
+    app.run_polling()
+
+
+if __name__ == "__main__":
+    main()
