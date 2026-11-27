@@ -1,1 +1,2 @@
 # goofishparser
+Goofish Parser project
