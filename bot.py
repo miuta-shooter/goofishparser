@@ -1,5 +1,6 @@
 import os
 import logging
+from categories import CATEGORIES
 
 from telegram import Update
 from telegram.ext import (
