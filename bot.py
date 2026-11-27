@@ -133,6 +133,26 @@ def main():
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("search", search))
+    async def category_search(update, context):
+    category_key = update.message.text.replace("/", "")
+
+    category = CATEGORIES.get(category_key)
+
+    if not category:
+        await update.message.reply_text("Категория не найдена.")
+        return
+
+    await update.message.reply_text(
+        f"Выбрана категория: {category['name']}"
+    )
+
+    context.args = category["keywords"]
+    await search(update, context)
+
+
+app.add_handler(CommandHandler("clothes", category_search))
+app.add_handler(CommandHandler("shoes", category_search))
+app.add_handler(CommandHandler("accessories", category_search))
 
     app.run_polling()
 
