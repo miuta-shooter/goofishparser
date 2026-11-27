@@ -2,3 +2,8 @@ python-telegram-bot
 httpx
 python-dotenv
 aiosqlite
+python-telegram-bot
+httpx
+python-dotenv
+aiosqlite
+apify-client
