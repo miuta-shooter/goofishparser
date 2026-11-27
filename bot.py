@@ -26,7 +26,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def async def help_command(update, context):
+    await update.message.reply_text(
+        "Команды Goofish Parser:\n\n"
+        "/search nike — поиск по слову\n"
+        "/clothes — одежда\n"
+        "/shoes — обувь\n"
+        "/accessories — аксессуары\n"
+        "/status — статус"
+    )(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "/search nike — поиск Nike\n"
         "/search adidas — поиск Adidas\n"
