@@ -1,6 +1,7 @@
 import os
 import logging
 from categories import CATEGORIES
+from database import set_monitoring
 
 from telegram import Update
 from telegram.ext import (
@@ -116,11 +117,24 @@ async def search(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def post_init(application):
     await init_db()
     logging.info("База данных подключена")
+async def monitor_on(update, context):
+    await set_monitoring(update.effective_user.id, True)
+    await update.message.reply_text(
+        "🔔 Мониторинг включён!"
+    )
 
+
+async def monitor_off(update, context):
+    await set_monitoring(update.effective_user.id, False)
+    await update.message.reply_text(
+        "🔕 Мониторинг выключен!"
+    )
 
 def main():
     if not TOKEN:
         raise RuntimeError("Не задан BOT_TOKEN")
+        app.add_handler(CommandHandler("monitor_on", monitor_on))
+app.add_handler(CommandHandler("monitor_off", monitor_off))
 
     app = (
         ApplicationBuilder()
@@ -155,6 +169,8 @@ app.add_handler(CommandHandler("shoes", category_search))
 app.add_handler(CommandHandler("accessories", category_search))
 
     app.run_polling()
+    /monitor_on — включить мониторинг
+/monitor_off — выключить мониторинг
 
 
 if __name__ == "__main__":
